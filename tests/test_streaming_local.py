@@ -39,8 +39,24 @@ def test_local_manager_delivers_owned_connection():
     assert manager.sent == [("c1", {"data": {"x": 1}})]
 
 
-def test_falls_back_to_aws_when_manager_does_not_own_connection(monkeypatch):
+def test_local_manager_missing_connection_skips_aws_fallback():
+    """Self-hosted gateway disconnect must not fall back to AWS/boto3."""
     streaming.set_local_connection_manager(_Manager(set()))
+    calls = []
+
+    class _Client:
+        def post_to_connection(self, ConnectionId, Data):
+            calls.append((ConnectionId, json.loads(Data)))
+
+    s = _streamer("c2")
+    s._client = _Client()
+    asyncio.run(s.send({"data": 2}))
+    assert calls == []
+
+
+def test_falls_back_to_aws_without_local_manager(monkeypatch):
+    """Lambda mode (no local manager) keeps the AWS post_to_connection path."""
+    streaming.set_local_connection_manager(None)
     calls = []
 
     class _Client:

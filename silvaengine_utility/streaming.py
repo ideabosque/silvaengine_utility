@@ -111,7 +111,19 @@ class WebSocketStreamer:
 
         text = Serializer.json_dumps(payload)
         manager = _LOCAL_CONNECTION_MANAGER
-        if manager is not None and manager.send_to_connection(self.connection_id, text):
+        if manager is not None:
+            if manager.send_to_connection(self.connection_id, text):
+                return
+            # Self-hosted gateway mode owns WebSocket delivery. A missing
+            # connection means the client already disconnected; do not fall
+            # back to the AWS API Gateway post_to_connection path (unavailable
+            # in container deployments and noisy for normal disconnects).
+            if self.logger:
+                self.logger.debug(
+                    "WebSocket push skipped for connection %s: "
+                    "not owned by local gateway",
+                    self.connection_id,
+                )
             return
         data = text.encode("utf-8")
         try:
