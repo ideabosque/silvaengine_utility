@@ -92,7 +92,6 @@ def build_connection(
     输出结构严格对齐各模块 ConnectionType 的字段：
     ``{"edges": [...], "page_info": {...}, "total_count": int}``
     """
-    page_size = first if first and first > 0 else DEFAULT_PAGE_SIZE
     offset = decode_offset_cursor(after)
 
     edges: List[Dict[str, Any]] = [

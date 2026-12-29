@@ -10,8 +10,6 @@ class Database(object):
     def create_database_session(settings: Dict[str, Any]) -> Any:
         try:
             from sqlalchemy import create_engine, orm
-            from sqlalchemy.ext.declarative import DeclarativeMeta
-
 
             assert type(settings) is dict and len(
                 settings

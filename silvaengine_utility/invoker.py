@@ -386,7 +386,7 @@ class Invoker(object):
                 result = Serializer.json_loads(first_decode)
             else:
                 result = first_decode
-        except Exception as e:
+        except Exception:
             # If double decoding fails, try single decode
             result = Serializer.json_loads(result)
 
